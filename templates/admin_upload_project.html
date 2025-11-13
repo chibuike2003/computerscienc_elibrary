@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eLibrary - Upload Final Year Project</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Softer background blue-gray */
+        }
+        .form-card {
+            background-color: #ffffff;
+            border-radius: 0.75rem; /* rounded-xl */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .form-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+        .submit-button {
+            transition: all 0.2s ease-in-out;
+        }
+        .submit-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <nav class="bg-blue-700 p-4 shadow-md">
+        <div class="container mx-auto flex flex-col sm:flex-row justify-between items-center">
+            <a href="/dashboard" class="text-white text-2xl font-bold mb-2 sm:mb-0">eLibrary Admin</a>
+            <div class="flex flex-wrap justify-center space-x-2 sm:space-x-4">
+                <a href="/admin/receipts" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Receipts</a>
+                <a href="/admin/activities" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Activity Log</a>
+                <a href="/admin/upload_project" class="text-white hover:text-blue-200 font-semibold px-2 py-1 rounded transition duration-300">Upload Project</a>
+                <a href="/logout" class="bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-800 transition duration-300 ease-in-out submit-button">Log Out</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto mt-8 p-4 sm:p-6 flex-grow">
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-8 text-center sm:text-left">Upload Final Year Project 📁</h2>
+
+        <!-- Flash Messages Section -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="mb-6 mx-auto max-w-2xl">
+                    {% for category, message in messages %}
+                        <li class="p-3 mb-2 rounded-lg text-center
+                            {% if category == 'success' %} bg-green-100 text-green-700
+                            {% elif category == 'error' %} bg-red-100 text-red-700
+                            {% elif category == 'info' %} bg-blue-100 text-blue-700
+                            {% elif category == 'warning' %} bg-yellow-100 text-yellow-700
+                            {% endif %}">
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-card p-6 sm:p-8 border border-blue-200 bg-blue-50 max-w-3xl mx-auto">
+            <p class="text-gray-700 mb-6 text-sm sm:text-base">
+                Use this form to upload a new final year project. Please fill in all details and ensure the file is in an accepted format.
+            </p>
+            <form action="/admin/upload_project" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <div>
+                    <label for="title" class="block text-gray-700 text-sm font-medium mb-2">Project Title</label>
+                    <input type="text" id="title" name="title"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-300 ease-in-out"
+                           placeholder="e.g., The Impact of AI on Modern Education" required>
+                </div>
+                <div>
+                    <label for="description" class="block text-gray-700 text-sm font-medium mb-2">Description</label>
+                    <textarea id="description" name="description" rows="4"
+                              class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-300 ease-in-out resize-y"
+                              placeholder="Provide a brief summary of the project..." required></textarea>
+                </div>
+                <div>
+                    <label for="author" class="block text-gray-700 text-sm font-medium mb-2">Author Name</label>
+                    <input type="text" id="author" name="author"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-300 ease-in-out"
+                           placeholder="e.g., Jane Doe" required>
+                </div>
+                <div>
+                    <label for="year" class="block text-gray-700 text-sm font-medium mb-2">Year</label>
+                    <input type="number" id="year" name="year" min="1900" max="2100"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-300 ease-in-out"
+                           placeholder="e.g., 2024" required>
+                </div>
+                <div>
+                    <label for="project_file" class="block text-gray-700 text-sm font-medium mb-2">Upload Project File (PDF, DOCX, etc.)</label>
+                    <input type="file" id="project_file" name="project_file"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 transition duration-300 ease-in-out file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                           accept=".pdf,.doc,.docx,.ppt,.pptx" required>
+                    <p class="mt-1 text-xs text-gray-500">Accepted formats: PDF, DOC, DOCX, PPT, PPTX.</p>
+                </div>
+                <button type="submit"
+                        class="w-full sm:w-auto bg-blue-600 text-white py-3 px-6 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-300 ease-in-out font-semibold text-lg submit-button">
+                    Upload Project
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="w-full text-center py-6 text-gray-600 text-xs sm:text-sm mt-auto border-t border-gray-200">
+        &copy; 2024 eLibrary. All rights reserved.
+    </footer>
+</body>
+</html>

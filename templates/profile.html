@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - FSS Portal</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white shadow-2xl rounded-xl p-8 max-w-2xl w-full border-t-4 border-indigo-600">
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-6 border-b pb-2 flex items-center">
+                <i class="fas fa-user-circle text-indigo-600 mr-3"></i> My Profile Details
+            </h1>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mb-4 space-y-2">
+                        {% for category, message in messages %}
+                        <div class="p-4 rounded-lg text-sm 
+                            {% if category == 'error' %}bg-red-100 text-red-700 border border-red-200{% elif category == 'success' %}bg-green-100 text-green-700 border border-green-200{% elif category == 'warning' %}bg-yellow-100 text-yellow-700 border border-yellow-200{% else %}bg-blue-100 text-blue-700 border border-blue-200{% endif %}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="space-y-6 mt-6">
+                
+                <!-- Display Name -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 border-b border-gray-100 pb-3">
+                    <div class="text-sm font-semibold text-gray-500 sm:col-span-1">Full Name:</div>
+                    <div class="text-base text-gray-800 font-medium sm:col-span-2">{{ user.name }}</div>
+                </div>
+
+                <!-- Display Email -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 border-b border-gray-100 pb-3">
+                    <div class="text-sm font-semibold text-gray-500 sm:col-span-1">Email (Login ID):</div>
+                    <div class="text-base text-gray-800 sm:col-span-2">{{ user.email }}</div>
+                </div>
+
+                <!-- Display User Role -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 border-b border-gray-100 pb-3">
+                    <div class="text-sm font-semibold text-gray-500 sm:col-span-1">Account Role:</div>
+                    <div class="text-base font-bold sm:col-span-2">
+                        {% if user.is_admin %}
+                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Administrator</span>
+                        {% else %}
+                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">Regular User</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Display Phone Number -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 border-b border-gray-100 pb-3">
+                    <div class="text-sm font-semibold text-gray-500 sm:col-span-1">Phone Number:</div>
+                    <div class="text-base text-gray-800 sm:col-span-2">
+                        {{ user.phone_number if user.phone_number else 
+                           '<span class="text-red-500 italic">Not set (required for access)</span>' }}
+                    </div>
+                </div>
+
+                <!-- Display Department -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 border-b border-gray-100 pb-3">
+                    <div class="text-sm font-semibold text-gray-500 sm:col-span-1">Department:</div>
+                    <div class="text-base text-gray-800 sm:col-span-2">
+                        {{ user.department if user.department else 
+                           '<span class="text-red-500 italic">Not set (required for access)</span>' }}
+                    </div>
+                </div>
+                
+                <!-- Display Registration Number -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pb-3">
+                    <div class="text-sm font-semibold text-gray-500 sm:col-span-1">Reg. Number:</div>
+                    <div class="text-base text-gray-800 sm:col-span-2">
+                        {{ user.reg_number if user.reg_number else 'N/A (Optional)' }}
+                    </div>
+                </div>
+                
+                <!-- Profile Completion Status -->
+                <div class="pt-4 border-t border-gray-200">
+                    <div class="text-sm font-semibold text-gray-500 mb-2">Profile Completion Status:</div>
+                    <div class="text-base font-bold">
+                        {% if user.needs_profile_update %}
+                            <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                <i class="fas fa-exclamation-triangle mr-2"></i> INCOMPLETE
+                            </span>
+                            <p class="text-xs text-yellow-600 mt-1">Please complete your profile from the dashboard to ensure full functionality.</p>
+                        {% else %}
+                            <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                <i class="fas fa-check-circle mr-2"></i> COMPLETE
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 flex justify-end space-x-3">
+                <a href="{{ url_for('dashboard') }}" class="flex items-center px-4 py-2 bg-indigo-500 text-white font-medium text-sm rounded-lg hover:bg-indigo-600 transition duration-200 shadow-md">
+                    <i class="fas fa-tachometer-alt mr-2"></i> Go to Dashboard
+                </a>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

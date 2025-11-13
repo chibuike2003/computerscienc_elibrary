@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eLibrary - Edit User</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <nav class="bg-blue-700 p-4 shadow-md">
+        <div class="container mx-auto flex flex-col sm:flex-row justify-between items-center">
+            <a href="/dashboard" class="text-white text-2xl font-bold mb-2 sm:mb-0">eLibrary Admin</a>
+            <div class="flex flex-wrap justify-center space-x-2 sm:space-x-4">
+                <a href="/admin/receipts" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Receipts</a>
+                <a href="/admin/activities" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Activity Log</a>
+                <a href="/admin/upload_project" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Upload Project</a>
+                <a href="/admin/manage_projects" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Manage Projects</a>
+                <a href="/admin/users" class="text-white hover:text-blue-200 font-semibold px-2 py-1 rounded transition duration-300">Manage Users</a>
+                <a href="/logout" class="bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-800 transition duration-300 ease-in-out">Log Out</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto mt-8 p-4 sm:p-6 bg-white rounded-lg shadow-xl flex-grow">
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-6 text-center sm:text-left">Edit User: {{ user.name }} (ID: {{ user.id }})</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="mb-4 mx-auto max-w-2xl">
+                    {% for category, message in messages %}
+                        <li class="p-3 mb-2 rounded-lg text-center
+                            {% if category == 'success' %} bg-green-100 text-green-700
+                            {% elif category == 'error' %} bg-red-100 text-red-700
+                            {% elif category == 'info' %} bg-blue-100 text-blue-700
+                            {% elif category == 'warning' %} bg-yellow-100 text-yellow-700
+                            {% endif %}">
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('admin_edit_user', user_id=user.id) }}" method="POST" class="max-w-md mx-auto bg-gray-50 p-6 rounded-lg shadow-md">
+            <div class="mb-4">
+                <label for="name" class="block text-gray-700 text-sm font-bold mb-2">Name:</label>
+                <input type="text" id="name" name="name" value="{{ user.name }}" required
+                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500">
+            </div>
+            <div class="mb-4">
+                <label for="email" class="block text-gray-700 text-sm font-bold mb-2">Email:</label>
+                <input type="email" id="email" name="email" value="{{ user.email }}" required
+                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500">
+            </div>
+            <div class="mb-4 flex items-center">
+                <input type="checkbox" id="is_admin" name="is_admin" {% if user.is_admin %}checked{% endif %}
+                       class="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                <label for="is_admin" class="text-gray-700 text-sm font-bold">Grant Admin Privileges</label>
+            </div>
+            <div class="mb-4">
+                <label for="password" class="block text-gray-700 text-sm font-bold mb-2">New Password (optional):</label>
+                <input type="password" id="password" name="password"
+                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500"
+                       placeholder="Leave blank to keep current password">
+            </div>
+            <div class="mb-6">
+                <label for="confirm_password" class="block text-gray-700 text-sm font-bold mb-2">Confirm New Password:</label>
+                <input type="password" id="confirm_password" name="confirm_password"
+                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500">
+            </div>
+            <div class="flex items-center justify-between">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md focus:outline-none focus:shadow-outline transition duration-200">
+                    Update User
+                </button>
+                <a href="{{ url_for('admin_users') }}" class="inline-block align-baseline font-bold text-sm text-gray-600 hover:text-gray-800">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+    <footer class="w-full text-center py-4 text-gray-600 text-xs sm:text-sm mt-auto border-t border-gray-200">
+        &copy; 2024 eLibrary. All rights reserved.
+    </footer>
+</body>
+</html>

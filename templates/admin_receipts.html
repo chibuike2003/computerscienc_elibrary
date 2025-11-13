@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eLibrary - Admin Receipts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        /* Add some padding to table cells for better readability on smaller screens */
+        th, td {
+            padding: 0.75rem 0.5rem; /* Reduced horizontal padding for mobile */
+        }
+        @media (min-width: 640px) { /* Small screens and up */
+            th, td {
+                padding: 0.75rem 1rem; /* Standard padding for larger screens */
+            }
+        }
+        /* Styles for the custom modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <nav class="bg-blue-700 p-4 shadow-md">
+        <div class="container mx-auto flex flex-col sm:flex-row justify-between items-center">
+            <a href="/dashboard" class="text-white text-2xl font-bold mb-2 sm:mb-0">eLibrary Admin</a>
+            <div class="flex flex-wrap justify-center space-x-2 sm:space-x-4">
+                <a href="/admin/receipts" class="text-white hover:text-blue-200 font-semibold px-2 py-1 rounded transition duration-300">Receipts</a>
+                <a href="/admin/activities" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Activity Log</a>
+                <!-- Corrected link for Upload Project -->
+                <a href="/upload_project" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Upload Project</a>
+                <a href="/admin/manage_projects" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Manage Projects</a>
+                <a href="{{ url_for('admin_users') }}" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Manage Users</a>
+                <a href="{{ url_for('admin_manage_access') }}" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Manage Access</a> {# Added new link #}
+                <a href="/logout" class="bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-800 transition duration-300 ease-in-out">Log Out</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto mt-8 p-4 sm:p-6 bg-white rounded-lg shadow-xl flex-grow">
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-6 text-center sm:text-left">Admin Panel - Receipt Management ⚙️</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="mb-4 mx-auto max-w-2xl">
+                    {% for category, message in messages %}
+                        <li class="p-3 mb-2 rounded-lg text-center
+                            {% if category == 'success' %} bg-green-100 text-green-700
+                            {% elif category == 'error' %} bg-red-100 text-red-700
+                            {% elif category == 'info' %} bg-blue-100 text-blue-700
+                            {% elif category == 'warning' %} bg-yellow-100 text-yellow-700
+                            {% endif %}">
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <h3 class="text-2xl font-semibold text-orange-700 mb-4">Pending Receipts (Action Required)</h3>
+        {% if pending_receipts %}
+            <div class="overflow-x-auto mb-8 shadow-md rounded-lg">
+                <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                    <thead>
+                        <tr class="bg-orange-50 text-left text-gray-600 uppercase text-sm leading-normal">
+                            <th class="py-3 px-6 border-b border-gray-200">ID</th>
+                            <th class="py-3 px-6 border-b border-gray-200">User Email</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Receipt No.</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Date</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Amount</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Receipt File</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-700 text-sm">
+                        {% for receipt in pending_receipts %}
+                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.id }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.user_email }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.receipt_number }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.payment_date }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap font-medium">${{ "{:,.2f}".format(receipt.amount) }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">
+                                {% if receipt.receipt_filename %}
+                                    <a href="{{ url_for('uploaded_receipt_file', filename=receipt.receipt_filename) }}" target="_blank" class="text-blue-600 hover:text-blue-800 hover:underline">View File</a>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-6 whitespace-nowrap">
+                                <form action="{{ url_for('approve_receipt', receipt_id=receipt.id) }}" method="POST" class="inline" id="approveForm_{{ receipt.id }}">
+                                    <button type="button" 
+                                            class="bg-green-500 text-white px-3 py-1 rounded-md text-xs hover:bg-green-600 transition duration-200 approve-button"
+                                            data-receipt-id="{{ receipt.id }}"
+                                            data-filename="{{ receipt.receipt_filename if receipt.receipt_filename else 'N/A' }}">
+                                        Approve
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('reject_receipt', receipt_id=receipt.id) }}" method="POST" class="inline ml-1">
+                                    <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded-md text-xs hover:bg-red-600 transition duration-200">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-gray-600 mb-8">No pending receipts.</p>
+        {% endif %}
+
+        <h3 class="text-2xl font-semibold text-blue-700 mb-4">All Receipts</h3>
+        {% if all_receipts %}
+            <div class="overflow-x-auto shadow-md rounded-lg">
+                <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                    <thead>
+                        <tr class="bg-blue-50 text-left text-gray-600 uppercase text-sm leading-normal">
+                            <th class="py-3 px-6 border-b border-gray-200">ID</th>
+                            <th class="py-3 px-6 border-b border-gray-200">User Email</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Receipt No.</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Date</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Amount</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Receipt File</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Status</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Approved Date</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Expiry Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-700 text-sm">
+                        {% for receipt in all_receipts %}
+                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.id }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.user_email }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.receipt_number }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.payment_date }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap font-medium">${{ "{:,.2f}".format(receipt.amount) }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">
+                                {% if receipt.receipt_filename %}
+                                    <a href="{{ url_for('uploaded_receipt_file', filename=receipt.receipt_filename) }}" target="_blank" class="text-blue-600 hover:text-blue-800 hover:underline">View File</a>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-6 whitespace-nowrap
+                                {% if receipt.status == 'approved' %} text-green-600
+                                {% elif receipt.status == 'rejected' %} text-red-600
+                                {% elif receipt.status == 'ended' %} text-gray-600 {# Style for 'ended' status #}
+                                {% else %} text-orange-600
+                                {% endif %} font-semibold capitalize">{{ receipt.status }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.approved_date if receipt.approved_date else 'N/A' }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">{{ receipt.access_expiry_date if receipt.access_expiry_date else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-gray-600">No receipts submitted yet.</p>
+        {% endif %}
+    </div>
+    <footer class="w-full text-center py-4 text-gray-600 text-xs sm:text-sm mt-auto border-t border-gray-200">
+        &copy; 2024 eLibrary. All rights reserved.
+    </footer>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmationModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4" id="modalTitle"></h3>
+            <p class="text-gray-700 mb-6" id="modalMessage"></p>
+            <div class="flex justify-center space-x-4">
+                <button id="modalNo" class="px-5 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition duration-200">No</button>
+                <button id="modalYes" class="px-5 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-200">Yes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const confirmationModal = document.getElementById('confirmationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalYesButton = document.getElementById('modalYes');
+        const modalNoButton = document.getElementById('modalNo');
+        let currentFormToSubmit = null; // Store the form element to submit
+
+        function showCustomConfirmation(title, message, isFilePresent, formElement = null) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            currentFormToSubmit = formElement;
+            
+            if (!isFilePresent) {
+                modalYesButton.classList.add('hidden'); // Hide Yes button
+                modalNoButton.textContent = "OK"; // Change No button to OK
+            } else {
+                modalYesButton.classList.remove('hidden'); // Show Yes button
+                modalNoButton.textContent = "No"; // Change No button back to No
+            }
+
+            confirmationModal.classList.remove('hidden');
+        }
+
+        function hideCustomConfirmation() {
+            confirmationModal.classList.add('hidden');
+            currentFormToSubmit = null;
+        }
+
+        modalNoButton.addEventListener('click', hideCustomConfirmation);
+
+        modalYesButton.addEventListener('click', () => {
+            if (currentFormToSubmit) {
+                currentFormToSubmit.submit();
+            }
+            hideCustomConfirmation();
+        });
+
+        // Attach event listeners to all "Approve" buttons
+        document.querySelectorAll('.approve-button').forEach(button => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault(); // Prevent immediate form submission
+
+                const form = event.target.closest('form');
+                const receiptFilename = event.target.dataset.filename; 
+
+                if (!receiptFilename || receiptFilename === 'N/A') {
+                    showCustomConfirmation("File Not Found", "No receipt file has been uploaded for this entry. Please ensure the user uploads a valid file before approving.", false);
+                } else {
+                    showCustomConfirmation("Confirm Approval", "Are you sure you want to approve this receipt? Please ensure you have checked the file.", true, form);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

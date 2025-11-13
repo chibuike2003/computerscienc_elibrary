@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eLibrary - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+        }
+        input[type="text"], input[type="date"], input[type="number"], input[type="file"], select {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 0.375rem;
+            background-color: #f8fafc;
+            font-size: 1rem;
+            color: #2d3748;
+            transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        input[type="text"]:focus, input[type="date"]:focus, input[type="number"]:focus, input[type="file"]:focus, select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+        }
+        /* Modal Backdrop */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.75);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <!-- Navigation Bar -->
+    <nav class="bg-blue-700 p-4 shadow-md">
+        <div class="container mx-auto flex flex-col sm:flex-row justify-between items-center">
+            <a href="/dashboard" class="text-white text-2xl font-bold mb-2 sm:mb-0">eLibrary</a>
+            <div class="flex flex-wrap justify-center space-x-2 sm:space-x-4">
+                <a href="/dashboard" class="text-white hover:text-blue-200 font-semibold px-2 py-1 rounded transition duration-300">Dashboard</a>
+                <a href="{{ url_for('profile') }}" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">My Profile</a>
+
+                <a href="/projects" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">My Projects</a>
+                <a href="/upload_project" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Upload Project</a>
+                {% if is_admin %}
+                    <a href="/admin/receipts" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Admin Panel</a>
+                {% endif %}
+                <a href="/logout" class="bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-800 transition duration-300 ease-in-out">Log Out</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto mt-8 p-4 sm:p-6 flex-grow">
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-8 text-center sm:text-left">Welcome, {{ user_name }}! 👋</h2>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="mb-4 p-3 rounded-lg text-sm {% if category == 'success' %}bg-green-100 text-green-700{% elif category == 'error' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-700{% endif %}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Access Status Card -->
+            <div class="card">
+                <h3 class="text-2xl font-semibold text-blue-700 mb-4">My Project Access Status</h3>
+                {% if has_access %}
+                    <p class="text-green-600 text-lg font-medium mb-2">✅ Active Access</p>
+                    <p class="text-gray-700">You have full access to view and download final year projects until:</p>
+                    <p class="text-blue-500 font-bold text-xl mt-1">{{ access_expiry_date }}</p>
+                {% else %}
+                    <p class="text-red-600 text-lg font-medium mb-2">❌ No Active Access</p>
+                    <p class="text-gray-700 mb-4">To gain access to final year projects and the Faculty journals, please submit your payment receipt for approval.</p>
+                    <div class="bg-blue-50 p-4 rounded-md text-blue-700 text-sm">
+                        <p class="font-semibold mb-2">Important:</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Ensure your receipt is clear and valid.</li>
+                            <li>Access will be granted for 3 months upon approval.</li>
+                            <li>Approval typically takes 1-2 working days days.</li>
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Submit Receipt Card -->
+            <div class="card">
+                <h3 class="text-2xl font-semibold text-purple-700 mb-4">Submit Payment Receipt</h3>
+                <form action="{{ url_for('submit_receipt') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    <div>
+                        <label for="receipt_number" class="block text-gray-700 text-sm font-semibold mb-2">Receipt Number:</label>
+                        <input type="text" id="receipt_number" name="receipt_number" placeholder="Enter receipt number" required>
+                    </div>
+                    <div>
+                        <label for="payment_date" class="block text-gray-700 text-sm font-semibold mb-2">Payment Date:</label>
+                        <input type="date" id="payment_date" name="payment_date" required>
+                    </div>
+                    <div>
+                        <label for="amount" class="block text-gray-700 text-sm font-semibold mb-2">Amount Paid:</label>
+                        <input type="number" id="amount" name="amount" step="0.01" placeholder="e.g., 5000.00" required>
+                    </div>
+                    <div>
+                        <label for="receipt_file" class="block text-gray-700 text-sm font-semibold mb-2">Upload Receipt Photo/PDF:</label>
+                        <input type="file" id="receipt_file" name="receipt_file" accept=".png,.jpg,.jpeg,.gif,.pdf" required>
+                        <p class="text-gray-500 text-xs mt-1">Accepted formats: PNG, JPG, JPEG, GIF, PDF</p>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md text-lg font-semibold
+                                                 hover:bg-blue-700 transition duration-300 ease-in-out shadow-lg">
+                        Submit Receipt
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if is_admin %}
+        <div class="card mt-8">
+            <h3 class="text-2xl font-semibold text-indigo-700 mb-4">Admin Quick Links</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <a href="{{ url_for('admin_receipts') }}" class="bg-indigo-500 text-white py-3 px-4 rounded-md text-center font-medium hover:bg-indigo-600 transition duration-300">Manage Receipts</a>
+                <a href="{{ url_for('admin_pending_projects') }}" class="bg-purple-500 text-white py-3 px-4 rounded-md text-center font-medium hover:bg-purple-600 transition duration-300">Review Projects</a>
+                <a href="{{ url_for('admin_manage_projects') }}" class="bg-gray-700 text-white py-3 px-4 rounded-md text-center font-medium hover:bg-gray-800 transition duration-300">All Projects</a>
+                <a href="{{ url_for('admin_users') }}" class="bg-teal-500 text-white py-3 px-4 rounded-md text-center font-medium hover:bg-teal-600 transition duration-300">Manage Users</a>
+                <a href="{{ url_for('admin_manage_access') }}" class="bg-orange-500 text-white py-3 px-4 rounded-md text-center font-medium hover:bg-orange-600 transition duration-300">Manage Access</a>
+                <a href="{{ url_for('admin_activities') }}" class="bg-pink-500 text-white py-3 px-4 rounded-md text-center font-medium hover:bg-pink-600 transition duration-300">View Activity Log</a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <footer class="w-full text-center py-6 text-gray-600 text-xs sm:text-sm mt-auto border-t border-gray-200">
+        &copy; 2024 eLibrary. All rights reserved.
+    </footer>
+
+    <!-- Profile Update Modal (Hidden by default) -->
+    <div id="profileUpdateModal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 p-8 transform transition-all overflow-y-auto max-h-[90vh]">
+            <div class="text-center">
+                <svg class="mx-auto h-12 w-12 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+                <h3 class="mt-4 text-2xl font-bold text-gray-900">Important Profile Update Required</h3>
+                <p class="mt-2 text-sm text-gray-500">
+                    To ensure full system functionality and compliance, please complete your profile details.
+                    <span class="font-semibold text-red-600">This action is compulsory to proceed.</span>
+                </p>
+            </div>
+
+            <form id="profileForm" action="{{ url_for('update_profile') }}" method="POST" class="mt-6 space-y-4">
+                <!-- Phone Number (Compulsory) -->
+                <div>
+                    <label for="phone_number" class="block text-sm font-semibold text-gray-700">Phone Number <span class="text-red-500">*</span></label>
+                    <input type="text" id="phone_number" name="phone_number" placeholder="e.g., +2348012345678" required>
+                    <p class="text-xs text-red-500 hidden mt-1" id="phone_error">Phone number is required.</p>
+                </div>
+
+                <!-- Department (Compulsory) -->
+                <div>
+                    <label for="department" class="block text-sm font-semibold text-gray-700">Department <span class="text-red-500">*</span></label>
+                    <select id="department" name="department" required>
+                        <option value="" disabled selected>Select your Department</option>
+                        <option value="Accounting">Accounting</option>
+                        <option value="Business Administration">Business Administration</option>
+                        <option value="Economics">Economics</option>
+                        <option value="Mass Communication">Mass Communication</option>
+                        <option value="Political Science">Political Science</option>
+                        <option value="Sociology">Sociology</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <p class="text-xs text-red-500 hidden mt-1" id="dept_error">Department is required.</p>
+                </div>
+                
+                <!-- Registration Number (Optional) -->
+                <div>
+                    <label for="reg_number" class="block text-sm font-semibold text-gray-700">Registration Number (Optional)</label>
+                    <input type="text" id="reg_number" name="reg_number" placeholder="Enter your student/staff ID">
+                </div>
+
+                <button type="submit" class="w-full mt-6 bg-blue-600 text-white py-3 px-4 rounded-md text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-lg">
+                    Update Profile & Continue
+                </button>
+            </form>
+        </div>
+    </div>
+    <!-- End Modal -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get the status passed from the Flask backend (needs_profile_update)
+            const needsUpdate = {{ needs_profile_update | tojson }};
+            const modal = document.getElementById('profileUpdateModal');
+            const phoneInput = document.getElementById('phone_number');
+            const deptSelect = document.getElementById('department');
+            const form = document.getElementById('profileForm');
+            const phoneError = document.getElementById('phone_error');
+            const deptError = document.getElementById('dept_error');
+
+            if (needsUpdate) {
+                // 1. Show the modal after 5 seconds
+                setTimeout(() => {
+                    modal.classList.remove('hidden');
+                }, 5000); // 5000 milliseconds = 5 seconds
+
+                // Prevent the user from closing the modal (by pressing Esc or clicking backdrop)
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                        e.preventDefault();
+                    }
+                });
+
+                // 2. Client-side validation before submission
+                form.addEventListener('submit', function(e) {
+                    let isValid = true;
+
+                    // Validate Phone Number
+                    if (!phoneInput.value.trim()) {
+                        phoneError.classList.remove('hidden');
+                        phoneInput.focus();
+                        isValid = false;
+                    } else {
+                        phoneError.classList.add('hidden');
+                    }
+
+                    // Validate Department
+                    if (!deptSelect.value) {
+                        deptError.classList.remove('hidden');
+                        deptSelect.focus();
+                        isValid = false;
+                    } else {
+                        deptError.classList.add('hidden');
+                    }
+                    
+                    if (!isValid) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

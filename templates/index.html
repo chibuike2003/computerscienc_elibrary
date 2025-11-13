@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty of Social Sciences Journal Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Professional academic fonts: Merriweather (serif for headers) and Inter (sans-serif for body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles combining professional look and card hover effect */
+        body { font-family: 'Inter', sans-serif; background-color: #f8f8f8; }
+        h1, h2, h3 { font-family: 'Merriweather', serif; } /* Serif for headings adds prestige */
+
+        .header-bg {
+            /* Muted, authoritative social science blue */
+            background-color: #3f51b5; 
+        }
+
+        .hero-section {
+            /* A subtle gradient that feels serious and professional */
+            background: linear-gradient(to right, #3f51b5, #5c6bc0);
+            color: white;
+            padding: 6rem 1rem 4rem;
+            text-align: center;
+        }
+
+        .article-card {
+            background-color: white;
+            /* Orange accent to signify recent/important content */
+            border-left: 5px solid #ff9800; 
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            display: flex; /* Ensure content distribution */
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .article-card:hover {
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        .search-bar-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Navigation Bar -->
+    <nav class="header-bg p-4 shadow-lg">
+        <div class="container mx-auto">
+            <!-- Header Row: Logo and Mobile Toggle Button -->
+            <div class="flex justify-between items-center">
+                <a href="/" class="text-white text-2xl font-bold">
+                    FSS Scholarly Journals 🧠
+                </a>
+                
+                <!-- Mobile Menu Button (Hamburger) -->
+                <button id="menu-toggle" class="md:hidden text-white p-2 focus:outline-none rounded hover:bg-blue-600 transition">
+                    <!-- Simple SVG Hamburger Icon -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Collapsible Menu Content -->
+            <div id="mobile-menu" class="hidden md:block w-full md:w-auto mt-4 md:mt-0">
+                <!-- Stacked menu on mobile, horizontal on desktop -->
+                <div class="flex flex-col md:flex-row md:items-center md:space-x-4 space-y-2 md:space-y-0">
+                    <!-- Academic Navigation Links -->
+                    <a href="/archive" class="text-white hover:text-amber-300 px-3 py-2 rounded transition duration-300 block text-sm font-medium">
+                        Journal Archive
+                    </a>
+                    <a href="/submissions" class="text-white hover:text-amber-300 px-3 py-2 rounded transition duration-300 block text-sm font-medium">
+                        For Authors
+                    </a>
+                    <a href="/about" class="text-white hover:text-amber-300 px-3 py-2 rounded transition duration-300 block text-sm font-medium">
+                        Editorial Board
+                    </a>
+                    
+                    <!-- Jinja/Backend Authentication Logic -->
+                    {% if session.get('user_id') %}
+                        <a href="/dashboard" class="text-white hover:text-amber-300 px-3 py-2 rounded transition duration-300 block text-sm font-medium">Dashboard</a>
+                        <a href="/projects" class="text-white hover:text-amber-300 px-3 py-2 rounded transition duration-300 block text-sm font-medium">My Submissions</a>
+                        {% if session.get('is_admin') %}
+                            <a href="/admin/receipts" class="text-white hover:text-amber-300 px-3 py-2 rounded transition duration-300 block text-sm font-medium">Admin Panel</a>
+                        {% endif %}
+                        <a href="/logout" class="bg-amber-500 text-white px-4 py-2 rounded-md hover:bg-amber-600 transition duration-300 ease-in-out font-medium block text-center md:inline-block">Log Out</a>
+                    {% else %}
+                        <a href="/login" class="text-white hover:text-amber-300 px-3 py-2 rounded transition duration-300 block text-sm font-medium">Log In</a>
+                        <a href="/register" class="bg-amber-500 text-white px-4 py-2 rounded-md hover:bg-amber-600 transition duration-300 ease-in-out font-medium block text-center md:inline-block">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section: Social Sciences Focused -->
+    <header class="hero-section">
+        <div class="container mx-auto">
+            <h1 class="text-5xl md:text-5xl font-extrabold mb-4 tracking-tight">
+                Research Excellence in Social Sciences
+            </h1>
+            <p class="text-lg md:text-xl mb-6 opacity-95">
+                A Unified Platform for Peer-Reviewed Journals from the Faculty of Social Sciences (FSS).
+            </p>
+            
+            <!-- Central Search Bar -->
+            <div class="search-bar-container">
+                <form action="/search" method="GET" class="flex">
+                    <input type="search" name="query" placeholder="Search across all FSS Journals (e.g., 'political economy' or 'gender studies')" 
+                        class="flex-grow p-3 rounded-l-full text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-400" 
+                        required>
+                    <button type="submit" class="bg-amber-500 text-white px-6 rounded-r-full font-semibold hover:bg-amber-600 transition duration-300">
+                        Search
+                    </button>
+                </form>
+            </div>
+            
+            {% if not session.get('user_id') %}
+                <a href="/register" class="inline-block mt-8 bg-white text-blue-700 px-8 py-3 rounded-full text-lg font-semibold hover:bg-blue-100 transition duration-300 ease-in-out shadow-lg">
+                    Start Your Research Journey
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto my-12 p-4 flex-grow">
+        <!-- Jinja Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="mb-8 mx-auto max-w-2xl">
+                    {% for category, message in messages %}
+                        <li class="p-3 mb-2 rounded-lg text-center
+                            {% if category == 'success' %} bg-green-100 text-green-700
+                            {% elif category == 'error' %} bg-red-100 text-red-700
+                            {% elif category == 'info' %} bg-blue-100 text-blue-700
+                            {% elif category == 'warning' %} bg-yellow-100 text-yellow-700
+                            {% endif %}">
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Recent Articles/Projects Section -->
+        <section class="latest-articles-section mb-12">
+       
+        <!-- Recent Articles/Projects Section -->
+        <section class="latest-articles-section mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center border-b pb-2">
+                Recently Published Final Year Projects in the Department
+            </h2>
+            
+            {% if recent_projects %}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {% for project in recent_projects %}
+                        <div class="article-card">
+                            <!-- Placeholder for Journal Name (if available in project object) -->
+                            <span class="text-xs font-semibold uppercase text-amber-600">
+                                {{ project.journal_name or 'Interdisciplinary Review' }}
+                            </span>
+                            
+                            <h3 class="text-xl font-semibold text-gray-900 mt-2 mb-2">
+                                <a href="{{ url_for('uploaded_project_file', filename=project.project_filename) }}" class="hover:text-blue-700 transition">
+                                    {{ project.title }}
+                                </a>
+                            </h3>
+                            <p class="text-gray-600 text-sm mb-4 line-clamp-3">
+                                {{ project.description }}
+                            </p>
+                            
+                            <div class="text-gray-500 text-xs space-y-1 mt-auto">
+                                <p><strong>Author:</strong> {{ project.author }}</p>
+                                <p><strong>Year:</strong> {{ project.year }}</p>
+                                <p><strong>Published:</strong> {{ project.upload_date }}</p>
+                            </div>
+                            
+                            <a href="{{ url_for('uploaded_project_file', filename=project.project_filename) }}" 
+                                class="inline-block mt-4 bg-blue-500 text-white px-5 py-2 rounded-md hover:bg-blue-600 transition duration-300 ease-in-out text-sm font-medium text-center">
+                                View Full Text &raquo;
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-center text-gray-600">No recent articles to display yet. Check back soon!</p>
+            {% endif %}
+
+
+            <div class="text-center mt-8">
+                <a href="/archive" class="bg-blue-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-700 transition shadow-md">
+                    Browse All Journals & Issues
+                </a>
+            </div>
+        </section>
+
+        <!-- Submission Callout Section -->
+        <section class="my-12 p-8 bg-blue-50 rounded-lg shadow-inner text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Publish Your Computer Science Research</h2>
+            <p class="text-lg text-gray-700 mb-6">
+                We accept original manuscripts from all faculty, researchers, and PhD candidates in our core disciplines (Economics, Sociology, Political Science, Anthropology, and Geography).
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <div class="p-4 border-l-4 border-amber-500 bg-white shadow-sm rounded-md">
+                    <p class="font-semibold text-gray-900">1. Check Scope</p>
+                    <p class="text-sm text-gray-600">Ensure your topic fits one of our specialized journals.</p>
+                </div>
+                <div class="p-4 border-l-4 border-amber-500 bg-white shadow-sm rounded-md">
+                    <p class="font-semibold text-gray-900">2. Review Guidelines</p>
+                    <p class="text-sm text-gray-600">See requirements for formatting and ethical conduct.</p>
+                </div>
+                <div class="p-4 border-l-4 border-amber-500 bg-white shadow-sm rounded-md">
+                    <p class="font-semibold text-gray-900">3. Submit</p>
+                    <p class="text-sm text-gray-600">Use our secure, automated peer-review portal.</p>
+                </div>
+            </div>
+            <a href="/submissions" class="inline-block mt-8 bg-blue-700 text-white px-8 py-3 rounded-full text-lg font-semibold hover:bg-blue-800 transition duration-300 shadow-lg">
+                View Author Guidelines
+            </a>
+        </section>
+
+    </main>
+
+    <!-- Footer - Enhanced Responsiveness -->
+    <footer class="w-full text-center py-6 text-gray-600 text-sm border-t border-gray-200 bg-white mt-auto">
+        <p>Faculty of Social Sciences Journal Portal | &copy; 2025 University Name</p>
+        <div class="mt-2 flex flex-col items-center md:flex-row md:justify-center md:space-x-4 space-y-2 md:space-y-0">
+            <!-- Footer links now stack on small screens -->
+            <div><a href="/policies" class="hover:text-blue-700">Publication Ethics & Policies</a><span class="hidden md:inline"> |</span></div>
+            <div><a href="/indexing" class="hover:text-blue-700">Indexing & Metrics (DOAJ, Scopus)</a><span class="hidden md:inline"> |</span></div>
+            <div><a href="/contact" class="hover:text-blue-700">Contact The Editorial Office</a></div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Mobile Menu Toggle -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleButton = document.getElementById('menu-toggle');
+            const menu = document.getElementById('mobile-menu');
+
+            toggleButton.addEventListener('click', () => {
+                // Toggles the 'hidden' class to show/hide the menu links
+                menu.classList.toggle('hidden');
+            });
+        });
+    </script>
+</body>
+</html>

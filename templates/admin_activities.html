@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eLibrary - Admin Activity Log</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Softer background blue-gray */
+        }
+        /* Add some padding to table cells for better readability on smaller screens */
+        th, td {
+            padding: 0.75rem 0.5rem; /* Reduced horizontal padding for mobile */
+        }
+        @media (min-width: 640px) { /* Small screens and up */
+            th, td {
+                padding: 0.75rem 1rem; /* Standard padding for larger screens */
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <nav class="bg-blue-700 p-4 shadow-md">
+        <div class="container mx-auto flex flex-col sm:flex-row justify-between items-center">
+            <a href="/dashboard" class="text-white text-2xl font-bold mb-2 sm:mb-0">eLibrary Admin</a>
+            <div class="flex flex-wrap justify-center space-x-2 sm:space-x-4">
+                <a href="/admin/receipts" class="text-white hover:text-blue-200 px-2 py-1 rounded transition duration-300">Receipts</a>
+                <a href="/admin/activities" class="text-white hover:text-blue-200 font-semibold px-2 py-1 rounded transition duration-300">Activity Log</a>
+                <a href="/logout" class="bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-800 transition duration-300 ease-in-out">Log Out</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto mt-8 p-4 sm:p-6 bg-white rounded-lg shadow-xl flex-grow">
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-6 text-center sm:text-left">System Activity Log 📊</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="mb-4 mx-auto max-w-2xl">
+                    {% for category, message in messages %}
+                        <li class="p-3 mb-2 rounded-lg text-center
+                            {% if category == 'success' %} bg-green-100 text-green-700
+                            {% elif category == 'error' %} bg-red-100 text-red-700
+                            {% elif category == 'info' %} bg-blue-100 text-blue-700
+                            {% elif category == 'warning' %} bg-yellow-100 text-yellow-700
+                            {% endif %}">
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {% if activities %}
+            <div class="overflow-x-auto shadow-md rounded-lg">
+                <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                    <thead>
+                        <tr class="bg-gray-50 text-left text-gray-600 uppercase text-sm leading-normal">
+                            <th class="py-3 px-6 border-b border-gray-200">Timestamp</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Activity Type</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Description</th>
+                            <th class="py-3 px-6 border-b border-gray-200">User (Email)</th>
+                            <th class="py-3 px-6 border-b border-gray-200">Admin Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-700 text-sm">
+                        {% for activity in activities %}
+                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                            <td class="py-3 px-6 whitespace-nowrap">{{ activity.timestamp }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">{{ activity.activity_type }}</td>
+                            <td class="py-3 px-6">{{ activity.description }}</td>
+                            <td class="py-3 px-6 whitespace-nowrap">
+                                {% if activity.user_email %}
+                                    {{ activity.user_email }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-6 whitespace-nowrap">
+                                {% if activity.is_admin_action %}
+                                    <span class="text-green-600 font-semibold">Yes</span>
+                                {% else %}
+                                    <span class="text-red-600">No</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-gray-600">No activities logged yet.</p>
+        {% endif %}
+    </div>
+    <footer class="w-full text-center py-4 text-gray-600 text-xs sm:text-sm mt-auto border-t border-gray-200">
+        &copy; 2024 eLibrary. All rights reserved.
+    </footer>
+</body>
+</html>
